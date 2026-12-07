@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useId, useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -185,22 +185,26 @@ function AvatarPreview({ avatar, compact = false }: { avatar: Avatar; compact?: 
   const shirt = avatar.outfit.includes('turquesa') ? '#5EB3B5' : avatar.outfit.includes('amarilla') ? '#F2C75C' : avatar.outfit.includes('azul') ? '#6F9ED0' : '#E98D79';
   const dress = avatar.outfit.includes('Vestido');
   const long = avatar.hair === 'Liso' || avatar.hair === 'Ondulado';
+  const uid = useId().replace(/:/g, "");
+  const tint = (hex: string, amount: number) => { const n = parseInt(hex.slice(1),16); return `rgb(${[n>>16,(n>>8)&255,n&255].map(v=>Math.round(amount>0?v+(255-v)*amount:v*(1+amount))).join(",")})`; };
+  const paint = (name: string) => `url(#${uid}-${name})`;
   return <div className={`avatar-preview character-art ${compact ? 'compact' : ''}`}><svg viewBox="0 0 200 300" role="img" aria-label="Avatar personalizado" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="100" cy="285" rx="61" ry="9" fill="#344b58" opacity=".13"/>
-    <g stroke="#493b42" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
-    {long && <path d="M38 85 Q22 146 37 190 Q62 201 78 173 L127 173 Q155 199 170 178 Q177 139 162 82Z" fill={avatar.hairColor}/>}
+    <defs>{[["skin",avatar.skin],["hair",avatar.hairColor],["shirt",shirt],["pants","#526b89"]].map(([name,color])=><radialGradient key={name} id={`${uid}-${name}`} cx="30%" cy="22%" r="85%"><stop stopColor={tint(color,.26)}/><stop offset=".55" stopColor={color}/><stop offset="1" stopColor={tint(color,-.24)}/></radialGradient>)}<radialGradient id={`${uid}-light`} cx="30%" cy="20%" r="80%"><stop stopColor="white" stopOpacity=".38"/><stop offset="1" stopColor="white" stopOpacity="0"/></radialGradient><linearGradient id={`${uid}-shade`} x2=".8" y2="1"><stop stopColor="#30213c" stopOpacity="0"/><stop offset="1" stopColor="#30213c" stopOpacity=".24"/></linearGradient></defs><ellipse cx="100" cy="285" rx="61" ry="9" fill="#344b58" opacity=".13"/>
+    <g stroke="#493b42" strokeOpacity=".18" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
+    {long && <path d="M38 85 Q22 146 37 190 Q62 201 78 173 L127 173 Q155 199 170 178 Q177 139 162 82Z" fill={paint("hair")}/>}
     <path d="M66 207 L65 267 Q77 276 91 267 L99 221 L109 267 Q123 276 136 267 L134 207Z" fill={dress ? avatar.skin : '#526b89'}/>
     <path d="M65 263 Q52 265 50 277 Q50 284 91 282 L93 266 M109 266 L109 282 Q150 284 150 277 Q148 265 136 263" fill="#f7eee2"/>
-    <path d="M53 164 Q39 174 34 210 Q31 222 42 225 Q52 226 55 214 L69 180 M147 164 Q161 174 166 210 Q169 222 158 225 Q148 226 145 214 L131 180" fill={avatar.skin}/>
-    <path d="M85 143 L85 160 Q100 175 115 160 L115 143" fill={avatar.skin}/>
-    <path d={dress ? 'M83 158 Q61 157 49 177 L65 190 L70 185 L52 235 Q100 250 148 235 L130 185 L135 190 L151 177 Q139 157 117 158 Q100 177 83 158Z' : 'M83 158 Q61 157 49 177 L65 190 L69 183 L67 222 Q100 231 133 222 L131 183 L135 190 L151 177 Q139 157 117 158 Q100 177 83 158Z'} fill={shirt}/>
+    <path d="M53 164 Q39 174 34 210 Q31 222 42 225 Q52 226 55 214 L69 180 M147 164 Q161 174 166 210 Q169 222 158 225 Q148 226 145 214 L131 180" fill={paint("skin")}/>
+    <path d="M85 143 L85 160 Q100 175 115 160 L115 143" fill={paint("skin")}/>
+    <path d={dress ? 'M83 158 Q61 157 49 177 L65 190 L70 185 L52 235 Q100 250 148 235 L130 185 L135 190 L151 177 Q139 157 117 158 Q100 177 83 158Z' : 'M83 158 Q61 157 49 177 L65 190 L69 183 L67 222 Q100 231 133 222 L131 183 L135 190 L151 177 Q139 157 117 158 Q100 177 83 158Z'} fill={paint("shirt")}/>
     {avatar.outfit.includes('Sudadera') ? <><path d="M80 199 Q100 206 120 199 L116 214 L84 214Z" fill="#fff" opacity=".24"/><path d="M90 173 L90 187 M110 173 L110 187" stroke="#fff3d4"/></> : <path d="M100 185 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1Z" fill="#fff4dc" stroke="none"/>}
-    <ellipse cx="40" cy="105" rx="12" ry="16" fill={avatar.skin}/><ellipse cx="160" cy="105" rx="12" ry="16" fill={avatar.skin}/>
-    <path d="M42 79 Q42 28 100 28 Q158 28 158 79 L158 111 Q155 151 100 157 Q45 151 42 111Z" fill={avatar.skin}/>
-    {avatar.hair === 'Rizado' ? <g fill={avatar.hairColor}>{[[45,65],[48,44],[67,31],[90,24],[113,25],[137,34],[154,51],[157,72],[78,48],[109,45],[132,54]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="19"/>)}</g> : <path fill={avatar.hairColor} d={avatar.hair === 'Corto' ? 'M40 89 Q24 40 65 25 Q113 4 151 35 Q172 55 158 86 L147 61 Q119 73 91 48 Q74 77 48 73Z' : avatar.hair === 'Liso' ? 'M40 102 Q19 35 65 21 Q116 4 153 38 Q174 63 160 102 L149 61 Q100 67 83 44 Q67 73 49 80Z' : 'M40 103 Q20 66 39 40 Q52 16 84 23 Q113 5 140 27 Q177 39 160 103 L149 71 Q133 84 117 63 Q96 84 79 58 Q65 83 49 78Z'}/>}
+    <ellipse cx="40" cy="105" rx="12" ry="16" fill={paint("skin")}/><ellipse cx="160" cy="105" rx="12" ry="16" fill={paint("skin")}/>
+    <path d="M42 79 Q42 28 100 28 Q158 28 158 79 L158 111 Q155 151 100 157 Q45 151 42 111Z" fill={paint("skin")}/>
+    <path d="M42 79 Q42 28 100 28 Q158 28 158 79 L158 111 Q155 151 100 157 Q45 151 42 111Z" fill={paint("light")} stroke="none" opacity=".55"/>
+    {avatar.hair === 'Rizado' ? <g fill={paint("hair")}>{[[45,65],[48,44],[67,31],[90,24],[113,25],[137,34],[154,51],[157,72],[78,48],[109,45],[132,54]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="19"/>)}</g> : <path fill={paint("hair")} d={avatar.hair === 'Corto' ? 'M40 89 Q24 40 65 25 Q113 4 151 35 Q172 55 158 86 L147 61 Q119 73 91 48 Q74 77 48 73Z' : avatar.hair === 'Liso' ? 'M40 102 Q19 35 65 21 Q116 4 153 38 Q174 63 160 102 L149 61 Q100 67 83 44 Q67 73 49 80Z' : 'M40 103 Q20 66 39 40 Q52 16 84 23 Q113 5 140 27 Q177 39 160 103 L149 71 Q133 84 117 63 Q96 84 79 58 Q65 83 49 78Z'}/>}
     <path d="M57 47 Q77 29 101 33" stroke="#fff" opacity=".22" strokeWidth="5" fill="none"/>
-    {[75,125].map(x=><g key={x}><path d={`M${x-10} 91 Q${x} 85 ${x+10} 91`} fill="none" stroke={avatar.hairColor}/><ellipse cx={x} cy="108" rx={avatar.eyes === 'Almendrados' ? 12 : 10} ry={avatar.eyes === 'Grandes' ? 15 : avatar.eyes === 'Almendrados' ? 8 : 11} fill="#fffaf3"/><ellipse cx={x+1} cy="109" rx="6" ry="8" fill={avatar.eyeColor} stroke="none"/><circle cx={x+1} cy="110" r="3.5" fill="#302b39" stroke="none"/><circle cx={x-1} cy="105" r="2.5" fill="white" stroke="none"/><ellipse cx={x+(x<100?-13:13)} cy="125" rx="9" ry="4" fill="#e98183" opacity=".48" stroke="none"/></g>)}
-    <path d="M98 116 Q93 124 102 124 M90 135 Q100 144 111 135" fill="none"/>
+    {[75,125].map(x=><g key={x}><path d={`M${x-10} 91 Q${x} 85 ${x+10} 91`} fill="none" stroke={avatar.hairColor}/><ellipse cx={x} cy="108" rx={avatar.eyes === 'Almendrados' ? 14 : 13} ry={avatar.eyes === 'Grandes' ? 17 : avatar.eyes === 'Almendrados' ? 10 : 14} fill="#fffaf3"/><ellipse cx={x+1} cy="109" rx="9" ry="11" fill={avatar.eyeColor} stroke="none"/><circle cx={x+1} cy="110" r="5.5" fill="#302b39" stroke="none"/><circle cx={x-1} cy="105" r="3.5" fill="white" stroke="none"/><ellipse cx={x+(x<100?-13:13)} cy="125" rx="9" ry="4" fill="#e98183" opacity=".48" stroke="none"/></g>)}
+    <path d="M98 119 Q94 125 102 125 M90 135 Q100 144 111 135" fill="none" stroke="#593c42" strokeOpacity=".8" strokeWidth="2.4"/>
     {avatar.accessory === 'Gafas' && <g fill="none" stroke="#344e65" strokeWidth="4"><rect x="58" y="96" width="34" height="25" rx="10"/><rect x="108" y="96" width="34" height="25" rx="10"/><path d="M92 106 Q100 100 108 106"/></g>}
     {avatar.accessory === 'Gorra' && <g fill="#76b8b2"><path d="M39 52 Q38 9 99 9 Q153 9 160 55Z"/><path d="M40 52 Q100 43 171 55 Q187 66 156 68 L48 61Z"/></g>}
     {avatar.accessory === 'Diadema' && <g fill="#eaa0b8"><path d="M42 65 Q99 -4 158 65" fill="none" stroke="#eaa0b8" strokeWidth="8"/><path d="M123 30 Q98 5 99 31 Q100 45 123 34 Q150 47 151 22 Q148 7 123 30Z"/></g>}
@@ -216,15 +220,16 @@ function AvatarCreator({ avatar, setAvatar, onBack, onContinue }: { avatar: Avat
 }
 
 function MonsterPreview({ monster, compact = false }: { monster: Monster; compact?: boolean }) {
+  const uid = useId().replace(/:/g, '');
   const count = monster.eyes === 'Tres' ? 3 : monster.eyes === 'Uno' ? 1 : 2;
   const eyes = count === 1 ? [100] : count === 2 ? [72,128] : [58,100,142];
   const shape = monster.body === '#F4C078' ? 'M43 69 Q100 17 157 69 Q190 116 165 190 Q100 222 35 190 Q10 116 43 69Z' : monster.body === '#86CBA1' ? 'M34 97 Q32 35 100 35 Q168 35 166 97 Q191 190 151 202 L49 202 Q9 190 34 97Z' : 'M35 83 Q53 35 100 39 Q147 35 165 83 Q190 124 166 186 Q150 209 100 209 Q50 209 34 186 Q10 124 35 83Z';
-  return <div className={`monster-preview character-art ${compact ? 'compact' : ''}`}><svg viewBox="0 0 200 240" role="img" aria-label="Monstruo personalizado" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="226" rx="70" ry="9" fill="#344b58" opacity=".15"/><g stroke="#483b59" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+  return <div className={`monster-preview character-art ${compact ? 'compact' : ''}`}><svg viewBox="0 0 200 240" role="img" aria-label="Monstruo personalizado" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id={`${uid}-body`} cx="30%" cy="22%" r="85%"><stop stopColor={monster.body}/><stop offset=".7" stopColor={monster.body}/><stop offset="1" stopColor={monster.body}/></radialGradient><radialGradient id={`${uid}-shine`} cx="25%" cy="20%" r="85%"><stop stopColor="white" stopOpacity=".48"/><stop offset=".6" stopColor="white" stopOpacity="0"/><stop offset="1" stopColor="#30213c" stopOpacity=".25"/></radialGradient></defs><ellipse cx="100" cy="226" rx="70" ry="9" fill="#344b58" opacity=".15"/><g stroke="#483b59" strokeOpacity=".22" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
   <path d="M39 112 Q5 105 8 144 Q10 163 39 155 M161 112 Q195 105 192 144 Q190 163 161 155" fill={monster.body}/>
   <path d="M48 187 Q27 200 31 217 Q49 229 81 214 L86 194 M114 194 L119 214 Q151 229 169 217 Q173 200 152 187" fill={monster.body}/>
   {(monster.accessory === 'Cuernos' || monster.intensity >= 4) && <g fill="#f7d29a"><path d={`M48 70 Q23 46 34 ${monster.intensity > 3 ? 9 : 25} Q47 42 72 49Z`}/><path d={`M152 70 Q177 46 166 ${monster.intensity > 3 ? 9 : 25} Q153 42 128 49Z`}/></g>}
   {monster.accessory === 'Orejas' && <g fill={monster.body}><path d="M40 90 Q2 76 9 39 Q39 40 57 70Z"/><path d="M160 90 Q198 76 191 39 Q161 40 143 70Z"/></g>}
-  <path d={shape} fill={monster.body}/><ellipse cx="100" cy="167" rx="45" ry="34" fill="#fff" opacity=".19" stroke="none"/><path d="M43 86 Q52 62 76 55" stroke="white" opacity=".28" strokeWidth="7" fill="none"/>
+  <path d={shape} fill={monster.body}/><path d={shape} fill={`url(#${uid}-shine)`} stroke="none"/><ellipse cx="100" cy="167" rx="45" ry="34" fill="#fff" opacity=".19" stroke="none"/><path d="M43 86 Q52 62 76 55" stroke="white" opacity=".28" strokeWidth="7" fill="none"/>
   {monster.accessory === 'Pelo' && <path d="M63 51 Q54 28 73 17 Q76 34 91 38 Q86 15 105 10 Q105 30 119 38 Q132 20 145 27 L139 55" fill={monster.body}/>}
   {monster.accessory === 'Sombrero' && <g fill="#f5c46f"><path d="M67 47 L73 12 L128 12 L134 47Z"/><ellipse cx="100" cy="48" rx="52" ry="9"/></g>}
   {eyes.map(x=><g key={x}><ellipse cx={x} cy="105" rx={count===1?29:19} ry={monster.expression==='Sorprendido'?28:23} fill="#fff9e9"/><ellipse cx={x+2} cy="108" rx="9" ry="13" fill="#483b59" stroke="none"/><circle cx={x-1} cy="102" r="4" fill="white" stroke="none"/>{(monster.expression==='Serio'||monster.intensity>=4)&&<path d={`M${x-15} 79 L${x+13} 86`} strokeWidth="4"/>}</g>)}
